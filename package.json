@@ -1,0 +1,29 @@
+{
+  "name": "incident-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x || 24.x"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test test/*.test.mjs",
+    "benchmark": "node --experimental-strip-types --disable-warning=ExperimentalWarning benchmark/run.mjs",
+    "benchmark:history": "node --experimental-strip-types --disable-warning=ExperimentalWarning benchmark/run.mjs --history",
+    "benchmark:suite": "npm run benchmark -- --tickets=100,500,1000,2000,5000 --iterations=10",
+    "benchmark:accuracy": "node --experimental-strip-types --disable-warning=ExperimentalWarning benchmark/accuracy.mjs",
+    "benchmark:accuracy:history": "npm run benchmark:accuracy -- --history",
+    "benchmark:retrieval": "node --experimental-strip-types --disable-warning=ExperimentalWarning benchmark/retrieval-experiment.mjs"
+  },
+  "dependencies": {
+    "@forge/api": "8.5.1",
+    "@forge/bridge": "7.4.0",
+    "@forge/react": "12.6.0",
+    "@forge/resolver": "2.0.2",
+    "react": "18.3.1"
+  },
+  "overrides": {
+    "prosemirror-view": "1.42.3",
+    "glob": "14.0.2"
+  }
+}

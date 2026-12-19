@@ -1,0 +1,6 @@
+node_modules/
+.env
+.DS_Store
+benchmark/reports/
+benchmark/accuracy-reports/
+benchmark/retrieval-experiments/
