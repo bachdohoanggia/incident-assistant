@@ -33,10 +33,10 @@ flowchart TD
 
 The search considers earlier tickets of type `Incident` or `[System] Incident` whose Jira status category is `Done`.
 
-1. Extract up to six meaningful tokens from the current incident's summary and description. Summary terms receive additional weight, and common words and generic technical terms are deprioritized.
-2. Run separate Jira Query Language (JQL) searches for shared labels (up to 40), up to five distinct pairs drawn from the ten strongest text terms (40 each), and a broader set of text terms (60). The total budget is 300 before deduplication. A ticket with labels only can retrieve up to 100 label matches.
+1. Extract up to ten meaningful tokens from the current incident's summary and description. Summary terms receive additional weight, and common words and generic technical terms are deprioritized.
+2. Run separate Jira Query Language (JQL) searches for shared labels (up to 40), up to five non-overlapping pairs of the ten strongest text terms (40 per pair), and a broader set of text terms (60). The total budget is 300 before deduplication. A ticket with labels only can retrieve up to 100 label matches.
 3. Merge duplicate tickets and score eligible candidates using TF-IDF-style weighted cosine similarity, matching terms, and useful shared labels. Frequently occurring labels receive less weight. Generic labels such as `VIP` or `urgent` contribute no label score.
-4. Require meaningful matching evidence before accepting a candidate. Keep up to 20 relevant candidates and display up to five in the Jira panel. Results can be empty when no candidate satisfies the relevance conditions.
+4. Require meaningful matching evidence before accepting a candidate. Keep up to 20 relevant candidates and display up to five in the Jira panel. Results can be empty when no candidate satisfies the relevance conditions. Independent search streams run concurrently; if one fails, successful streams can still supply results, with a partial-history warning.
 
 For example, a streaming incident with an upstream timeout and an ECONNRESET error can retrieve a similar incident from another space with different labels. A travel request sharing only the label `VIP` does not qualify based on that label alone.
 
@@ -48,11 +48,21 @@ The integration uses the Rovo agent and action declared in `manifest.yml`. It do
 
 ### Access and data
 
-Jira API requests use Forge's `api.asUser()` so the current user's Jira permissions apply to reads and edits. The app changes labels only after the engineer selects **Apply labels**. Confirmed label additions and removals use Jira's field update operations. Recovery notes are stored in the project's Jira custom field.
+Jira API requests use Forge's `api.asUser()` so the current user's Jira permissions apply to reads and edits. The app changes labels only after the engineer selects **Apply labels**. Confirmed label additions and removals use Jira's field update operations. Recovery notes are stored in the project's Jira custom field. Jira and Rovo processing runs on Atlassian; the app has no separate backend, persistent cache or application database. See the [Privacy Policy](PRIVACY.md).
 
 The app uses a bounded candidate search and heuristic similarity scores. Relevance depends on the quality of the incident descriptions and labels; engineers should review matching evidence before reusing a previous resolution.
 
-## Getting started
+## Judge installation and quick start
+
+1. Open the Forge installation link provided in the Codegeist submission.
+2. Sign in as an administrator of a Jira Cloud site that has Jira Service Management. Select your site and Jira, then approve the requested permissions.
+3. Open a Jira Service Management incident of work type `Incident` or `[System] Incident`. Locate the **Incident Assistant** panel in the work item view.
+4. Select **Refresh** to search earlier, completed incidents across accessible spaces. Existing resolved incidents can be used immediately, or create the sample tickets in [Demo and verification](#demo-and-verification).
+5. Follow [Configure Jira](#configure-jira) to enable saving resolution notes. Enable Rovo on the site to use **Ask Rovo**.
+
+The shared production app can be installed without cloning the repository, generating API tokens, installing Node.js or running Forge CLI commands. A site with no relevant historical incidents may return an empty result. Historical search and local label suggestions work independently of Rovo availability.
+
+## Getting started for developers
 
 ### Prerequisites
 
@@ -84,7 +94,7 @@ Historical search, label suggestions and Rovo remain available when the resoluti
 
 ### Register and deploy
 
-A fresh copy of the shareable source archive contains a placeholder app ID. Register a new Forge app once.
+The repository is already registered to the Incident Assistant Forge app. Contributors with access may deploy using the existing manifest app ID. To create an independent development app from the source, register it once using your own Atlassian developer account and retain the new manifest app ID.
 
 ```sh
 forge register "Incident Assistant"
@@ -143,7 +153,7 @@ Other relevant historical incidents on the site may also appear. Jira indexing c
 
 For a demo of the incident lifecycle:
 
-1. In a completed matching incident, record example recovery notes through the panel if the resolution field is configured.
+1. In sample incident A, record example notes through the panel if the resolution field is configured. For a fictional demo, use action taken "Rolled back the gateway deployment and corrected the upstream connection timeout" and recovery verification "Streaming playback succeeds and ECONNRESET errors no longer appear in test requests." In incident B, use action taken "Reset the affected gateway connections and redeployed the known-good configuration" and recovery verification "Playback succeeds across test clients and gateway timeout alerts have cleared." Select **Save notes** for each completed ticket.
 2. Create a task named **Add automatic monitoring for streaming timeouts**. Add the label `incident-follow-up`, assign an owner, and use the **relates to** link to associate it with the historical incident.
 3. Refresh the current incident to verify that its panel shows the task and source incident. Changing the task to Done updates the number of open follow-ups.
 4. Record the actual action taken and recovery verification on the current incident. Use **Save notes**, or **Save & resolve** if the Jira workflow supports the configured transition.
@@ -209,6 +219,21 @@ Full ranking scores eligible tickets from the complete dataset. Hybrid ranking u
 
 Reports include Precision@5, Recall@5, Recall@20, returned precision, MRR@5, binary nDCG@5, Hit Rate@5, candidate recall before ranking, candidate counts, false positives, and no-match false positive rate, with per-query ground-truth keys, ranked results and generated JQL queries in JSON. The candidate recall metric compares the full eligible corpus with the bounded JQL candidate pool (up to 300 unique incidents). nDCG, hit rate and recall are macro-averaged over queries with relevant history; no-match queries are evaluated separately. Each query is warmed up once and timed ten times by default. Reports include mean, p50, p95 and p99 latency and sequential processing rate for full local ranking and the simulated hybrid panel flow. The hybrid time includes in-memory JQL search and panel response assembly; these timing scopes differ and exclude live Jira network calls, Forge cold starts and Rovo. Each run is saved in `benchmark/accuracy-reports/`. The history command includes older reports, displaying N/A for metrics that were not recorded. These are synthetic retrieval measurements. The mock uses exact normalized word matches and does not reproduce Jira's live search index or stemming behavior.
 
+## Real Jira benchmark results
+
+The standalone [real-data benchmark](benchmark/embedding/README.md) evaluates public Jira bug reports using known duplicate links as relevance judgments. The large experiment used 100,000 tickets (32,793 GitBugs reports and 67,207 MongoDB Jira tickets) and 106 eligible queries. It compared full text-only TF-IDF with the same text-only ranker after simulated JQL candidate selection.
+
+| Retrieval method | Hit Rate@5 | Queries with a known duplicate in top 5 | P95 local latency |
+|---|---:|---:|---:|
+| Full-corpus TF-IDF | 50.94% | 54 / 106 | 72.60 ms |
+| Simulated JQL shortlist + TF-IDF | 53.77% | 57 / 106 | 5.61 ms |
+
+Hit Rate@5 measures the fraction of queries with at least one known duplicate among the first five results. P95 local latency is the time at or below which 95% of measured queries completed. In this experiment the shortlist reduced P95 local latency by approximately 12.9× while slightly increasing hit rate. The mean eligible corpus was 34,598.7 tickets per query; the mean shortlist was 138.7 candidates.
+
+These are offline measurements from the December 19, 2026 run. The JQL simulation uses the production term extraction and keyword budgets, with exact word matching. The benchmark corpus lacks labels, and the TF-IDF implementation is text-only. MongoDB tickets serve as background candidates; duplicate judgments come from GitBugs. The test excludes Jira network latency, Forge cold starts and Rovo latency. Results characterize the tested retrieval strategy and dataset; production JSM accuracy and latency depend on the site's data and Jira search behavior.
+
+The same experiment also compares BGE-small and MiniLM embeddings and reciprocal rank fusion. See the [reproduction instructions](benchmark/embedding/README.md) for details.
+
 ## Candidate retrieval experiments
 
 ```sh
@@ -236,7 +261,7 @@ After validating the development installation, deploy to production with:
 forge deploy -e production
 ```
 
-Use the Forge Developer Console's distribution settings to configure sharing and generate an installation link. Verify the installation on a separate Jira Service Management site before sharing.
+In the Forge Developer Console, open the app's Distribution page, select Sharing with anyone, complete the vendor details and link the published [Privacy Policy](PRIVACY.md). Save the settings, select Jira, and copy the installation link. Supply that link in the Codegeist submission. Verify the installation on a separate Jira Service Management site before sharing.
 
 ## Resources
 
