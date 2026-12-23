@@ -2,6 +2,16 @@
 
 Incident Assistant is an Atlassian Forge app for Jira Service Management that helps engineers investigate recurring incidents. It retrieves relevant resolved incidents across Jira spaces, surfaces documented recovery steps and preventive follow-ups, and uses Rovo to suggest the next investigation steps.
 
+**Live demo** — [Incident Assistant in Jira](https://one-atlas-ogly.atlassian.net/browse/ITO-9662) (requires access to the demo Jira site).
+
+**Install the app** — [Install Incident Assistant on your own Jira site][installation-link]
+
+**Hackathon** — [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/)
+
+## Why I Built This
+
+I built Incident Assistant during Codegeist 2026 to help engineers avoid investigating the same problem from scratch. Similar incidents are often scattered across Jira spaces, making previous solutions difficult to find. The app combines hybrid search and Rovo to surface relevant incidents, proven recovery steps, and pending preventive tasks directly within Jira.
+
 ## Features
 
 - **Hybrid incident search** combines Jira labels with similarity between summaries and descriptions. Incidents can match even when their labels differ or are missing.
@@ -54,7 +64,7 @@ The app uses a bounded candidate search and heuristic similarity scores. Relevan
 
 ## Judge installation and quick start
 
-1. Open the Forge installation link provided in the Codegeist submission.
+1. Open the [Forge installation link][installation-link].
 2. Sign in as an administrator of a Jira Cloud site that has Jira Service Management. Select your site and Jira, then approve the requested permissions.
 3. Open a Jira Service Management incident of work type `Incident` or `[System] Incident`. Locate the **Incident Assistant** panel in the work item view.
 4. Select **Refresh** to search earlier, completed incidents across accessible spaces. Existing resolved incidents can be used immediately, or create the sample tickets in [Demo and verification](#demo-and-verification).
@@ -268,3 +278,5 @@ In the Forge Developer Console, open the app's Distribution page, select Sharing
 - [Atlassian Forge documentation](https://developer.atlassian.com/platform/forge/)
 - [Jira REST API](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/)
 - [Codegeist resources](https://codegeist2026.devpost.com/resources)
+
+[installation-link]: https://developer.atlassian.com/console/install/e7014eff-47de-4e77-a400-bbca529d986e?signature=AYABeNWUC0g5iC9WJXr%2BJCObMssAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBQfXg1d%2FeK1ZR2hNBHn2qIAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDF1IZhIqLPO1UW6C5QIBEIA77rN7tUJrJ9vOQ7K%2Fq97qeUCerMoaSTtDa7bStINErQDmrzt3E%2FVxcjvmV%2FhFbxyaEz%2FrHI9wFXnMjCgAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgENcxGqnt%2FeYJ2XgxYe3NHuAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMBgblo5hZvVkNLZ1eAgEQgDtqYAppa2LlQoRGh1Qs2vQ9BbHcpW2hlchHOtef4lOUpIsQacv4yrOxL29Xe8JigyrgR%2BEb4cUWxutmdwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAWi7n6KbaZZN9l8gzSw9U4YAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAz9gx65aSgNnj%2FAXDACARCAOwkMhgJ%2BNxBOeuhruQgoepjy97sx1y1h%2Ff2BdFBLIaIGVF%2FAVJk5dKc51CcLJ7VfJDTmOZld8waC8JEPAgAAAAAMAAAQAAAAAAAAAAAAAAAAAMKsb%2BYUB1bm3WyruyE5CVL%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLUnbQKLlCclu4tWRVrbGyUVY9ItjLphdt2xCQLBvgScj4AWOkqHRHNidmgDto%2BxehblA6UQ41P63TUPcK5CqkYl60%3D&product=jira
